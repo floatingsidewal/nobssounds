@@ -53,23 +53,18 @@ The preview in PowerToys Peek and the Explorer preview pane:
 
 ## Install
 
-**Windows** (once the first release is published):
-
-```
-winget install floatingsidewal.NoBSSounds
-```
-
-That puts `nbs` on your PATH. To make it your sound player, open **••• >
-Register locally** in the app (or run `nbs --register`), then click **Set
-default** in the Settings page that opens. Windows doesn't let apps make
-themselves the default, which is fine by me. Registering also adds the Peek and
-preview-pane preview and a **Convert with NoBSSounds** menu in Explorer (on
-Windows 11 it's under *Show more options*). **Unregister** undoes all of it.
-
-Or download `nbs-<version>-windows-x64.exe` from
+**Windows**: download `nbs-<version>-windows-x64.exe` from
 [Releases](https://github.com/floatingsidewal/nobssounds/releases) and run it
 from anywhere. It's one file. It isn't code-signed yet, so the first time,
-SmartScreen asks: click **More info > Run anyway**.
+SmartScreen asks: click **More info > Run anyway**. It isn't on winget.
+
+To make it your sound player, open **••• > Register locally** in the app (or
+run `nbs --register`), then click **Set default** in the Settings page that
+opens. Windows doesn't let apps make themselves the default, which is fine by
+me. Registering copies the exe to `%LOCALAPPDATA%\Programs\NoBSSounds`, and
+adds the Peek and preview-pane preview and a **Convert with NoBSSounds** menu in
+Explorer (on Windows 11 it's under *Show more options*). **Unregister** undoes
+all of it.
 
 ## Exports
 
