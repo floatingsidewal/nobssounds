@@ -53,7 +53,8 @@ The preview in PowerToys Peek and the Explorer preview pane:
 
 ## Install
 
-**Windows**: download `nbs-<version>-windows-x64.exe` from
+**Windows**: download `nbs-<version>-windows-x64.exe` (Intel and AMD PCs) or
+`nbs-<version>-windows-arm64.exe` (ARM PCs, such as Snapdragon laptops) from
 [Releases](https://github.com/floatingsidewal/nobssounds/releases) and run it
 from anywhere. It's one file. It isn't code-signed yet, so the first time,
 SmartScreen asks: click **More info > Run anyway**. It isn't on winget.
@@ -107,16 +108,17 @@ get `song (1).mp3`.
 Needs Rust (MSVC toolchain) and the VS 2022 C++ Build Tools.
 
 ```
-pwsh ./build.ps1          # dist\nbs.exe
-cargo test --release      # round-trips every export format
+pwsh ./build.ps1               # dist\nbs-x64.exe or dist\nbs-arm64.exe, for this PC
+pwsh ./build.ps1 -Arch arm64   # cross-build for ARM64 (needs the VS ARM64 build tools)
+cargo test --release           # round-trips every export format
 ```
 
 Releases are built by GitHub Actions; see [RELEASING.md](RELEASING.md).
 
 ## Known gaps
 
-- Windows only for now. The player and converter are plain Rust and should
-  port, but only Windows is built and tested.
+- Windows only for now (x64 and ARM64). The player and converter are plain
+  Rust and should port, but only Windows is built and tested.
 - WMA, AMR, AC-3 and Opus play through Windows' own codecs, so they depend on
   what your Windows has installed.
 - The exe isn't code-signed yet.

@@ -1,6 +1,6 @@
 [package]
 name = "nobssounds"
-version = "0.1.0"
+version = "0.1.1"
 description = "Sound player and one-click audio converter"
 license = "MIT"
 repository = "https://github.com/floatingsidewal/nobssounds"

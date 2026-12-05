@@ -7,10 +7,16 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # windows-11-arm is a native ARM64 runner: the tests there exercise
+        # the decoders, encoders and Media Foundation on real ARM64.
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --locked
-      - run: cargo test --locked
+      - run: cargo test --locked --release
