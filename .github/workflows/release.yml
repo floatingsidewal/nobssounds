@@ -1,0 +1,92 @@
+# Build and publish a release, either by pushing a tag vX.Y.Z that matches
+# Cargo.toml, or by running this workflow on main with "publish" ticked (it tags
+# the commit itself). Without "publish" a manual run only builds.
+# winget gets a PR when the WINGET_TOKEN secret is set (see RELEASING.md).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a release for the Cargo.toml version (tags this commit)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          v=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$v" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match Cargo.toml version $v"; exit 1
+          fi
+          if [ "${{ inputs.publish }}" = true ]; then
+            [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::Publish only from main"; exit 1; }
+            if gh release view "v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "::error::v$v is already released; bump the version in Cargo.toml first"; exit 1
+            fi
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: pwsh ./build.ps1
+      - shell: pwsh
+        run: Copy-Item dist/nbs.exe "dist/nbs-${{ needs.version.outputs.version }}-windows-x64.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/nbs-*-windows-x64.exe
+
+  release:
+    needs: [version, windows]
+    if: github.ref_type == 'tag' || inputs.publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "v${{ needs.version.outputs.version }}" dist/*
+          --target "$GITHUB_SHA"
+          --repo "$GITHUB_REPOSITORY"
+          --title "NoBSSounds ${{ needs.version.outputs.version }}"
+          --generate-notes
+
+  winget:
+    needs: [version, release]
+    runs-on: windows-latest
+    env:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+    steps:
+      - name: Open a winget-pkgs pull request
+        if: env.WINGET_TOKEN != ''
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: floatingsidewal.NoBSSounds
+          version: ${{ needs.version.outputs.version }}
+          installers-regex: 'windows-x64\.exe$'
+          token: ${{ secrets.WINGET_TOKEN }}
+      - if: env.WINGET_TOKEN == ''
+        run: echo "WINGET_TOKEN is not set; submit the winget manifest by hand (RELEASING.md)."
