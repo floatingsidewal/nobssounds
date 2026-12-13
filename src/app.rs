@@ -1,6 +1,7 @@
 //! The window: what's playing, a waveform to click on, play/pause, and one row
 //! of export buttons. Nothing else.
 
+use crate::reveal::reveal;
 use crate::export::{self, Fmt};
 use crate::formats::{self, fmt_time};
 use crate::player::{Output, Track};
@@ -779,20 +780,6 @@ fn size(b: u64) -> String {
         format!("{:.1} MB", b as f64 / (1u64 << 20) as f64)
     } else {
         format!("{} KB", (b / 1024).max(1))
-    }
-}
-
-fn reveal(p: &Path) {
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        let _ = std::process::Command::new("explorer.exe")
-            .raw_arg(format!("/select,\"{}\"", p.display()))
-            .spawn();
-    }
-    #[cfg(target_os = "macos")]
-    {
-        let _ = std::process::Command::new("open").arg("-R").arg(p).spawn();
     }
 }
 

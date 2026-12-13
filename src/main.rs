@@ -12,6 +12,7 @@ mod player;
 #[cfg(windows)]
 mod preview;
 mod register;
+mod reveal;
 mod single;
 mod wave;
 
