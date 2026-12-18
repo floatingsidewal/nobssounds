@@ -2202,6 +2202,7 @@ dependencies = [
  "hound",
  "mp3lame-encoder",
  "png 0.18.1",
+ "raw-window-handle",
  "rfd",
  "rodio",
  "rubato",

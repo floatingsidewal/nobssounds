@@ -78,6 +78,7 @@ struct App {
 impl App {
     fn new(cc: &eframe::CreationContext, path: Option<PathBuf>) -> App {
         setup_style(&cc.egui_ctx);
+        crate::titlebar::dark(cc);
         let (tx, rx) = channel();
         let c = cc.egui_ctx.clone();
         crate::single::listen(tx, move || {
